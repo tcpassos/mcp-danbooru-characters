@@ -205,7 +205,8 @@ def load(vocab_dir: Path, name: str) -> Vocabulary:
 
 
 #: Where the bundled vocabularies live.
-VOCAB_DIR = Path(__file__).resolve().parents[2] / "data" / "vocabulary"
+# Inside the package when installed from a wheel; the repository's data/ otherwise.
+VOCAB_DIR = (Path(__file__).resolve().parent / "data" if (Path(__file__).resolve().parent / "data").is_dir() else Path(__file__).resolve().parents[2] / "data") / "vocabulary"
 DEFAULT = "danbooru"
 
 

@@ -142,7 +142,12 @@ def _build_indexes(by_id):
     return name_index, series_index, trait_index
 
 def _load():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "characters.jsonl")
+    here = os.path.dirname(os.path.abspath(__file__))
+    # Inside the package when installed from a wheel; the repository's data/ otherwise.
+    data = os.path.join(here, "data")
+    if not os.path.isdir(data):
+        data = os.path.join(here, "..", "..", "data")
+    path = os.path.join(data, "characters.jsonl")
     by_id = {}
     by_name = {}
     with open(path, encoding="utf-8") as f:

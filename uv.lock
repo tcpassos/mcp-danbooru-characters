@@ -571,7 +571,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27.0" },
     { name = "huggingface-hub", marker = "extra == 'build'", specifier = ">=0.20" },
-    { name = "mcp", extras = ["cli"], specifier = ">=1.0.0" },
+    { name = "mcp", extras = ["cli"], specifier = ">=1.0.0,<2" },
     { name = "numpy", specifier = ">=1.24" },
     { name = "pyarrow", marker = "extra == 'build'", specifier = ">=15" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },

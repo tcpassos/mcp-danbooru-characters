@@ -71,7 +71,8 @@ def clear_cache() -> None:
 # Local CSV index
 # ---------------------------------------------------------------------------
 
-_DATA_DIR = Path(__file__).parent.parent.parent / "data"
+# Inside the package when installed from a wheel; the repository's data/ otherwise.
+_DATA_DIR = (Path(__file__).resolve().parent / "data" if (Path(__file__).resolve().parent / "data").is_dir() else Path(__file__).resolve().parents[2] / "data")
 _DEFAULT_COOC_CSV = _DATA_DIR / "danbooru_tags_cooccurrence.csv"
 _DEFAULT_TAGS_CSV = _DATA_DIR / "danbooru_tags.csv"
 

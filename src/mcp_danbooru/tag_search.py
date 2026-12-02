@@ -25,7 +25,8 @@ import numpy as np
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 MIN_COUNT = 200  # drop tags the model barely saw
 
-_ART_DIR = Path(__file__).resolve().parents[2] / "data" / "tag_vocab"
+# Inside the package when installed from a wheel; the repository's data/ otherwise.
+_ART_DIR = (Path(__file__).resolve().parent / "data" if (Path(__file__).resolve().parent / "data").is_dir() else Path(__file__).resolve().parents[2] / "data") / "tag_vocab"
 EMB_PATH = _ART_DIR / "embeddings.npy"
 META_PATH = _ART_DIR / "meta.json"
 
