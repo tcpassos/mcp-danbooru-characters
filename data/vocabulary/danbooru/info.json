@@ -1,0 +1,23 @@
+{
+  "description": "Danbooru tags with at least 100 posts: general, character and series (copyright) tags. Artist and meta tags are not included.",
+  "search_kinds": [
+    "appearance",
+    "garment",
+    "pose",
+    "act",
+    "exposure",
+    "framing",
+    "lighting",
+    "background"
+  ],
+  "outside": [
+    "^@.+",
+    "^score \\d+(?: up)?$",
+    "^(?:masterpiece|best quality|good quality|normal quality|low quality|worst quality)$",
+    "^(?:safe|sensitive|nsfw|explicit)$",
+    "^(?:highres|absurdres|lowres|official art|anime screenshot|jpeg artifacts)$",
+    "^(?:newest|recent|mid|early|old)$",
+    "^year \\d{4}$"
+  ],
+  "outside_reason": "quality, rating, year, meta and artist tags are not in this index; they are fixed by the model guide, not looked up"
+}

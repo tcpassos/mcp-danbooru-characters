@@ -20,6 +20,10 @@ Character data comes from the [booru-characters](https://huggingface.co/datasets
 - Embedding model: [**sentence-transformers/all-MiniLM-L6-v2**](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
 - Runtime embeddings via [**fastembed**](https://github.com/qdrant/fastembed) (ONNX, no PyTorch).
 
+## Tag index (`check_tags`, `search_tags`)
+
+`data/vocabulary/danbooru/` holds the Danbooru tag index (`tags.json`: general, character and series tags with at least 100 posts, and aliases), a taxonomy that files each tag under a kind (`taxonomy.json`), and the index description (`info.json`). They came from the easel plugin, which now leaves everything Danbooru to this server.
+
 ## Tools
 
 | Tool | Description |
@@ -31,6 +35,8 @@ Character data comes from the [booru-characters](https://huggingface.co/datasets
 | `get_character_outfit(name)` | Returns clothing tags only. |
 | `get_character_variants(name, max_results)` | Lists costume/form variants of a character. |
 | `list_series_characters(series, max_results)` | Lists all characters from a franchise, sorted by popularity. |
+| `check_tags(tags)` | Checks a list of tags against the Danbooru index (tags with at least 100 posts): `ok` with category, kind and post count, `alias` with the canonical tag, `not_found` with suggestions, or `not_checked` for quality/rating/artist tags. |
+| `search_tags(query, kind, limit)` | Finds tags whose names hold the query words, most common first, optionally narrowed to a category or a kind (appearance, garment, pose, framing, lighting, background, ...). |
 | `suggest_tags(concept, max_results)` | Turns a natural-language scene/pose/lighting/camera concept (e.g. `"camera angled low looking up"`) into native Danbooru tags. Semantic + lexical search over the tag vocabulary. |
 | `get_related_tags(tags, ...)` | Returns Danbooru tags that co-occur with the input tag(s), from co-occurrence data. |
 

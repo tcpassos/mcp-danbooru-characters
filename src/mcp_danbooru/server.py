@@ -27,6 +27,11 @@ except ImportError:
         get_related_tags as _get_related_tags,
     )
 
+try:
+    from mcp_danbooru import vocab
+except ImportError:
+    import vocab  # type: ignore[no-redef]  # run as a script
+
 # Load local CSV index from the bundled data/ directory (no env vars needed).
 # Falls back to Danbooru HTTP API only if the CSV files are not present.
 try:
@@ -379,6 +384,63 @@ def get_character_outfit(character_name: str) -> str:
         return f"No outfit data found for '{character_name}'."
     char_tag = _character_tag(record)
     return f"character_tag: {char_tag}\noutfit_tags: " + ", ".join(clothing)
+
+
+@mcp.tool()
+def check_tags(tags: list[str]) -> str:
+    """Check tags against what a Danbooru-trained image model knows, before using them.
+
+    Check the tags that carry meaning: character names, series, poses, interactions,
+    clothing, setting. Skip quality and rating tags; they come from the model's guide.
+
+    Each result has a `status`:
+      ok           a real tag. `posts` says how common it is: under about 500 the model
+                   knows it weakly, so also say the same thing in a sentence
+      alias        not the canonical spelling; write the tag in `use` instead
+      not_found    not a tag the model learned. Pick one of `suggestions`, or drop the
+                   tag and describe it in plain language
+      not_checked  a kind of tag the index does not cover (quality, rating, artist)
+
+    Args:
+        tags: The tags to check, with or without underscores or weight syntax.
+    """
+    vocabulary = vocab.default()
+    results = [vocabulary.check(tag) for tag in tags[:60]]
+    counts: dict[str, int] = {}
+    for result in results:
+        counts[result["status"]] = counts.get(result["status"], 0) + 1
+    return json.dumps({"vocabulary": vocabulary.name, "summary": counts, "results": results},
+                      ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def search_tags(query: str, kind: str | None = None, limit: int = 10) -> str:
+    """Find the Danbooru tags for an idea by the words in their names, most common first.
+
+    Search with one to three plain words ("hug behind", "umbrella", "sailor"), not a
+    sentence. A common tag is one the model draws reliably. For a free-text concept
+    ("camera angled low looking up"), suggest_tags searches by meaning instead.
+
+    Args:
+        query: Words the tag should contain.
+        kind: Narrow the results to one kind of tag: a category (general, character,
+            series) or a taxonomy kind (appearance, garment, pose, framing, lighting,
+            background, ...). Omit to search everything.
+        limit: How many results, up to 30.
+    """
+    vocabulary = vocab.default()
+    wanted = (kind or "").strip().lower() or None
+    if wanted and wanted not in vocabulary.filters():
+        return json.dumps({"status": "error", "error": f"unknown kind '{kind}'. Use one "
+                           f"of: {', '.join(vocabulary.filters())}"}, ensure_ascii=False)
+    hits = vocabulary.search(query, kind=wanted, limit=limit)
+    report: dict = {"vocabulary": vocabulary.name, "query": query, "results": hits}
+    if wanted:
+        report["kind"] = wanted
+    if not hits:
+        report["next"] = ("No tag matches. Try fewer or different words, or describe it "
+                          "in a sentence instead of a tag.")
+    return json.dumps(report, ensure_ascii=False, indent=2)
 
 
 @mcp.tool()
