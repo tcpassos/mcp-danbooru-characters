@@ -554,7 +554,25 @@ def run():
         warm()
     except Exception as exc:
         print(f"[mcp-danbooru] tag-search warmup skipped: {exc}", file=sys.stderr)
-    mcp.run()
+    try:
+        from . import http_transport
+    except ImportError:  # run as a script, as anima-orchestrator does
+        import http_transport  # type: ignore[no-redef]
+    cfg = http_transport.load_settings()
+    if cfg.transport == "stdio":
+        mcp.run()
+        return
+    if cfg.transport != "http":
+        sys.exit(f"DANBOORU_TRANSPORT must be 'stdio' or 'http', not '{cfg.transport}'")
+    import uvicorn
+
+    try:
+        app = http_transport.build_app(mcp, host=cfg.host, token=cfg.token)
+    except http_transport.HttpConfigError as exc:
+        sys.exit(f"mcp-danbooru: {exc}")
+    print(f"[mcp-danbooru] serving MCP at http://{cfg.host}:{cfg.port}/mcp "
+          f"(token {'required' if cfg.token else 'not required'})", file=sys.stderr)
+    uvicorn.run(app, host=cfg.host, port=cfg.port, log_level="info")
 
 if __name__ == "__main__":
     run()

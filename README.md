@@ -89,6 +89,29 @@ Or if running from a local install:
 }
 ```
 
+### Over HTTP
+
+stdio is the default. To serve the tools to a client in another process or machine (a
+chat UI such as Open WebUI, for example), use streamable HTTP:
+
+```bash
+DANBOORU_TRANSPORT=http DANBOORU_HTTP_HOST=0.0.0.0 DANBOORU_HTTP_PORT=8766 \
+DANBOORU_HTTP_TOKEN=<token> mcp-danbooru
+```
+
+The endpoint is `http://<host>:<port>/mcp`, and every request must carry
+`Authorization: Bearer <token>`. A server bound to anything other than `127.0.0.1`,
+`localhost` or `::1` refuses to start without a token, and a token shorter than 24
+characters is refused. Generate one with
+`python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DANBOORU_TRANSPORT` | `stdio` | `stdio` or `http` |
+| `DANBOORU_HTTP_HOST` | `127.0.0.1` | Bind address |
+| `DANBOORU_HTTP_PORT` | `8766` | Port |
+| `DANBOORU_HTTP_TOKEN` | — | Bearer token; required unless bound to loopback |
+
 ## Usage example
 
 Ask your AI assistant:
