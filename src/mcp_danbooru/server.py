@@ -28,9 +28,10 @@ except ImportError:
     )
 
 try:
-    from mcp_danbooru import vocab
+    from mcp_danbooru import character_filter, vocab
 except ImportError:
-    import vocab  # type: ignore[no-redef]  # run as a script
+    import character_filter  # type: ignore[no-redef]  # run as a script
+    import vocab  # type: ignore[no-redef]
 
 # Load local CSV index from the bundled data/ directory (no env vars needed).
 # Falls back to Danbooru HTTP API only if the CSV files are not present.
@@ -146,7 +147,8 @@ def _load():
     by_name = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
-            record = json.loads(line)
+            # Every tool reads these records, so the filter applies to all of them.
+            record = character_filter.filter_record(json.loads(line))
             by_id[record["id"]] = record
             by_name[_display_name(record["name"])] = record
 

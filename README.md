@@ -24,6 +24,10 @@ Character data comes from the [booru-characters](https://huggingface.co/datasets
 
 `data/vocabulary/danbooru/` holds the Danbooru tag index (`tags.json`: general, character and series tags with at least 100 posts, and aliases), a taxonomy that files each tag under a kind (`taxonomy.json`), and the index description (`info.json`). They came from the easel plugin, which now leaves everything Danbooru to this server.
 
+## Character descriptions
+
+Every character record is filtered when the data loads, so no tool returns anything else: `characteristics` and `clothing` keep only appearance (hair, eyes, ears, wings, tails, horns) and ordinary clothing. Tags the bundled taxonomy flags explicit, exposure tags, and any tag with a revealing or body-focused word (swimwear, lingerie, see-through, breasts and the like) are dropped, and a tag the taxonomy does not know is dropped unless it is a known everyday hairstyle or garment, or colours and shape words in front of one (`white dress`, `cat tail`). Many characters are minors or look like children; their descriptions must never sexualize them. `DANBOORU_CHARACTER_FILTER=off` serves the dataset lists unfiltered.
+
 ## Tools
 
 | Tool | Description |
